@@ -1,0 +1,39 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>turnstile frame</title>
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=start" async defer></script>
+  <style>body { margin: 0; font-family: sans-serif; font-size: 12px; }</style>
+</head>
+<body>
+  <div id="ts"></div>
+  <script>
+    const SITEKEY = '0x4AAAAAAGqnX35FzMgL4rgJ';
+    const PARENT_ORIGIN = 'https://thibault.gerrier.com';
+
+    function report(payload) {
+      parent.postMessage({ source: 'turnstile-frame', ...payload }, PARENT_ORIGIN);
+    }
+
+    function start() {
+      const params = new URLSearchParams(location.search);
+      turnstile.render('#ts', {
+        sitekey: SITEKEY,
+        action: 'chat_start',
+        cData: params.get('cdata') || 'spike-frame',
+        appearance: params.get('appearance') || 'interaction-only',
+        callback: (token) => report({ event: 'success', token }),
+        'error-callback': (code) => {
+          report({ event: 'error', code });
+          return true;
+        },
+        'expired-callback': () => report({ event: 'expired' }),
+        'before-interactive-callback': () => report({ event: 'interaction-required' }),
+        'unsupported-callback': () => report({ event: 'unsupported' }),
+      });
+      report({ event: 'rendered' });
+    }
+  </script>
+</body>
+</html>
